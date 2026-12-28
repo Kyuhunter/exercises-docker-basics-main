@@ -1,0 +1,2 @@
+docker build -t spring-server .
+docker run -rm -p 8080:8080 spring-server
