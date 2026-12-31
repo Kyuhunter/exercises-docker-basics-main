@@ -1,0 +1,36 @@
+https://moocdocker116.vercel.app/
+
+
+1. Install the CLI and sign in
+
+2. Create vercel.json in the repo root. It has to be there because it needs to reach both folders:
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "1_12/",
+      "framework": "create-react-app",
+      "buildCommand": "CI=false npx -y -p node@16 -c 'node node_modules/react-scripts/bin/react-scripts.js build'",
+      "outputDirectory": "build"
+    },
+    "backend": {
+      "root": "1_13/",
+      "framework": "go",
+      "entrypoint": "app.go",
+      "rewrites": [
+        { "source": "/api/:path(.*)?", "destination": "/:path" }
+      ]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}
+
+- services defines the two apps, which build separately but deploy together.
+- The bottom rewrites send /api/... to Go and everything else to React. Order matters because the first match wins.
+- The backend's own rewrites remove /api, because the Go app only knows /ping, not /api/ping.
+- buildCommand uses Node 16 because this old React setup fails on Vercel's default Node 26.
+
+3. Deploy from the repo root
